@@ -1,0 +1,27 @@
+name: Experiment downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/experiment-downloads.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: experiment-downloads
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish experiment 01 once and retain its download counter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=experiment-01
+          file=The-Missing-Wobble.pdf
+          gh api "repos/$GH_REPO/contents/experiments/$file?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$file"
+          test "$(git hash-object "$file")" = ea4dcceb11528dc3510c28a7ad110c83207ff6c2
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Experiment 01 · The Curious Case of the Missing Wobble" --notes "Download the two-page PDF to try the pineapple and jelly experiment at home."
+          fi
+          gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.assets[] | [.name, .download_count, .browser_download_url] | @tsv'
