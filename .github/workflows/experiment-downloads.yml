@@ -1,27 +1,35 @@
 name: Experiment downloads
 on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/experiment-downloads.yml']
-  workflow_dispatch:
+  release:
+    types: [published]
 permissions:
   contents: write
 concurrency: experiment-downloads
 jobs:
-  publish:
+  measure:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Publish experiment 01 once and retain its download counter
+      - name: Record public release asset totals on the statistics branch
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tag=experiment-01
-          file=The-Missing-Wobble.pdf
-          gh api "repos/$GH_REPO/contents/experiments/$file?ref=$GITHUB_SHA" --jq .content | base64 --decode > "$file"
-          test "$(git hash-object "$file")" = ea4dcceb11528dc3510c28a7ad110c83207ff6c2
-          if ! gh release view "$tag" >/dev/null 2>&1; then
-            gh release create "$tag" "$file" --target "$GITHUB_SHA" --title "Experiment 01 · The Curious Case of the Missing Wobble" --notes "Download the two-page PDF to try the pineapple and jelly experiment at home."
-          fi
-          gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.assets[] | [.name, .download_count, .browser_download_url] | @tsv'
+          gh api --paginate --slurp "repos/$GH_REPO/releases?per_page=100" > releases.json
+          jq -e '{checked_at: (now|todateiso8601), assets: [
+            .[][] | select(.draft == false and .prerelease == false) |
+            .tag_name as $tag | .assets[] | select(.state == "uploaded") |
+            {tag:$tag,id,name,download_count,browser_download_url}
+          ]} | select(.assets|length>0)' releases.json > downloads.json
+          endpoint="repos/$GH_REPO/contents/downloads.json"
+          sha=$(gh api "$endpoint?ref=download-stats" --jq .sha 2>/dev/null || true)
+          args=()
+          if [[ -n "$sha" ]]; then args+=(-f "sha=$sha"); fi
+          gh api -X PUT "$endpoint" -f branch=download-stats -f message="Record daily GitHub download totals" -f content="$(base64 -w0 downloads.json)" "${args[@]}" --silent
