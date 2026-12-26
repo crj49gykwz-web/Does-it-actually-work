@@ -14,4 +14,4 @@ I’m Max. On [Does it actually work?](https://www.youtube.com/channel/UCN3mffsG
 - [Supporting resources](./resources/) — Explore measurements, calculations and notes from the episodes.
 - [Images](./images/) — Find illustrations from the experiments and channel artwork.
 
-The shelves are still bare. First up will be **Who Killed the Wobble?**, a kitchen investigation involving jelly and a particularly suspicious pineapple.
+**Experiment 01** · [The Curious Case of the Missing Wobble (PDF)](https://github.com/crj49gykwz-web/Does-it-actually-work/releases/download/experiment-01/The-Missing-Wobble.pdf) — Can fresh pineapple stop a jelly from setting?
