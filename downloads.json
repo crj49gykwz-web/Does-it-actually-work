@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-26T18:39:35Z",
+  "checked_at": "2026-12-27T08:57:49Z",
   "assets": [
     {
       "tag": "experiment-01",
       "id": 948015851,
       "name": "The-Missing-Wobble.pdf",
-      "download_count": 0,
+      "download_count": 7,
       "browser_download_url": "https://github.com/crj49gykwz-web/Does-it-actually-work/releases/download/experiment-01/The-Missing-Wobble.pdf"
     }
   ]
